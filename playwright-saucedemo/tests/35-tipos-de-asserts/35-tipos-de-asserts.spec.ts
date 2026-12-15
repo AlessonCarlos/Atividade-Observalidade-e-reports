@@ -23,6 +23,10 @@ async function fazerLogin(page: Page) {
   await page.getByTestId('username').fill('standard_user');
   await page.getByTestId('password').fill('secret_sauce');
   await page.getByTestId('login-button').click();
+  // Correção: sem esta âncora positiva, asserts negativos logo após o login
+  // (ex.: badge NÃO visível) passavam ainda na tela de login, antes de a
+  // listagem carregar: um falso positivo.
+  await expect(page.getByTestId('title')).toHaveText('Products');
 }
 
 /** Converte textos como "$29.99" em números (29.99) para podermos compará-los. */
@@ -154,7 +158,7 @@ test.describe('Aula 35: asserts genéricos', () => {
     }
   });
 
-  test('toBe vs toEqual: diferença na comparação de objetos', async () => {
+  test('toBe vs toEqual: diferença na comparação de objetos', { tag: '@didatico' }, async () => {
     const produtoA = { nome: 'Sauce Labs Backpack', preco: 29.99 };
     const produtoB = { nome: 'Sauce Labs Backpack', preco: 29.99 };
 
@@ -185,7 +189,9 @@ test.describe('Aula 35: soft assertions', () => {
   // diferença entre o assert comum e o soft.
   // Rode e abra o relatório (npx playwright show-report): você verá DOIS erros
   // listados, porque o soft não parou a execução no primeiro.
-  test('soft assertions falhando: o teste continua após o erro', async ({ page }) => {
+  // Tag @didatico: com test.fail o teste fica verde mesmo se falhar por outro
+  // motivo (site fora do ar, por exemplo). Por isso o CI exclui @didatico.
+  test('soft assertions falhando: o teste continua após o erro', { tag: '@didatico' }, async ({ page }) => {
     test.fail(true, 'Falha proposital para mostrar que o soft assert não interrompe o teste');
 
     await fazerLogin(page);

@@ -27,7 +27,10 @@ test.describe('Login', () => {
     await page.locator('#password').fill('secret_sauce');
     await page.locator('#login-button').click();
 
+    // Correção: a URL muda antes de a tela estar pronta (ver aula 36).
+    // O teste @smoke precisa validar também o conteúdo da página.
     await expect(page).toHaveURL('/inventory.html');
+    await expect(page.locator('[data-test="title"]')).toHaveText('Products');
   });
 
   // Um teste pode ter mais de uma tag.
@@ -83,6 +86,10 @@ test.describe('Carrinho', { tag: '@regressao' }, () => {
     await page.locator('#login-button').click();
 
     await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
+    // Correção: confirmar que o produto entrou ANTES de remover. Sem isso,
+    // se o "Add to cart" falhasse o badge nunca apareceria e o toBeHidden
+    // abaixo passaria mesmo assim (falso positivo).
+    await expect(page.locator('[data-test="shopping-cart-badge"]')).toHaveText('1');
     await page.locator('[data-test="remove-sauce-labs-backpack"]').click();
     await expect(page.locator('[data-test="shopping-cart-badge"]')).toBeHidden();
   });

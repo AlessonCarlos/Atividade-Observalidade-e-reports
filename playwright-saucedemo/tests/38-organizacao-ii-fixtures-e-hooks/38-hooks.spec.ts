@@ -16,12 +16,14 @@ import { usuarios } from './dados/usuarios';
  * por teste. Neles só podemos usar fixtures de worker, como `browser`.
  *
  * Os console.log abaixo existem só para você ver a ordem de execução no
- * terminal. Rode com: npx playwright test tests/38-organizacao-ii-fixtures-e-hooks/38-hooks.spec.ts
+ * terminal. Rode com 1 worker para ver os logs em ordem:
+ *   npx playwright test tests/38-organizacao-ii-fixtures-e-hooks/38-hooks.spec.ts --workers=1
+ *
+ * Correção: antes havia test.describe.configure({ mode: 'serial' }) só para
+ * ordenar os logs. O modo serial é para testes DEPENDENTES: se um falha, os
+ * seguintes são pulados. Aqui isso impedia justamente o teste de isolamento
+ * de rodar quando o anterior falhava.
  */
-
-// Os testes deste arquivo rodam em sequência (serial) para que a ordem
-// dos logs dos hooks fique fácil de acompanhar no terminal.
-test.describe.configure({ mode: 'serial' });
 
 test.describe('Aula 38: ciclo de vida com hooks', () => {
   let inicioDaSuite: number;
@@ -45,13 +47,21 @@ test.describe('Aula 38: ciclo de vida com hooks', () => {
   test.afterEach(async ({ page }, testInfo) => {
     console.log(`[afterEach] ${testInfo.title}: ${testInfo.status}`);
 
-    // Exemplo prático: anexar um screenshot ao relatório quando o teste
-    // terminar diferente do esperado. O config já faz isso automaticamente,
-    // mas aqui mostramos como anexar qualquer evidência sob demanda.
+    // Exemplo prático: anexar ao relatório uma evidência que o config NÃO
+    // captura sozinho. Correção: antes anexávamos um screenshot, que o config
+    // (screenshot: 'only-on-failure') já gera, ficando duas imagens iguais.
     if (testInfo.status !== testInfo.expectedStatus) {
-      await testInfo.attach('tela-no-momento-da-falha', {
-        body: await page.screenshot(),
-        contentType: 'image/png',
+      await testInfo.attach('estado-da-pagina-na-falha', {
+        body: JSON.stringify(
+          {
+            url: page.url(),
+            cookies: await page.context().cookies(),
+            localStorage: await page.evaluate(() => ({ ...localStorage })),
+          },
+          null,
+          2,
+        ),
+        contentType: 'application/json',
       });
     }
 

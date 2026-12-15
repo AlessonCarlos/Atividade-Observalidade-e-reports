@@ -1,4 +1,4 @@
-import { type Locator, type Page } from '@playwright/test';
+import { test, type Locator, type Page } from '@playwright/test';
 
 /** Dados que o comprador informa no primeiro passo do checkout. */
 export interface DadosComprador {
@@ -52,13 +52,17 @@ export class CheckoutPage {
   }
 
   async preencherDados(dados: DadosComprador) {
-    await this.campoNome.fill(dados.nome);
-    await this.campoSobrenome.fill(dados.sobrenome);
-    await this.campoCep.fill(dados.cep);
-    await this.botaoContinuar.click();
+    await test.step('Preencher dados do comprador', async () => {
+      await this.campoNome.fill(dados.nome);
+      await this.campoSobrenome.fill(dados.sobrenome);
+      await this.campoCep.fill(dados.cep);
+      await this.botaoContinuar.click();
+    }, { box: true });
   }
 
   async finalizar() {
-    await this.botaoFinalizar.click();
+    await test.step('Finalizar pedido', async () => {
+      await this.botaoFinalizar.click();
+    }, { box: true });
   }
 }

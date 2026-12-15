@@ -68,7 +68,8 @@ test.describe('Aula 34: ações do usuário no SauceDemo', () => {
     await expect(nomeProduto).toHaveCSS('color', 'rgb(61, 220, 145)');
   });
 
-  test('check e uncheck: marcar caixas de seleção', async ({ page }) => {
+  // Tag @didatico: este teste não usa o SauceDemo (HTML montado com setContent).
+  test('check e uncheck: marcar caixas de seleção', { tag: '@didatico' }, async ({ page }) => {
     // O SauceDemo não tem checkbox. Para não deixar a ação de fora, montamos
     // um HTML mínimo com page.setContent. É uma técnica útil para estudar
     // um comportamento isolado sem depender de um site externo.
@@ -93,8 +94,13 @@ test.describe('Aula 34: ações do usuário no SauceDemo', () => {
     await fazerLogin(page);
 
     // Clicar no nome do produto abre a página de detalhes.
-    await page.getByText('Sauce Labs Backpack').click();
-    await expect(page).toHaveURL(/inventory-item\.html\?id=4/);
+    // Correção: getByText sem exact busca por trecho em qualquer lugar da página.
+    // Agora clicamos no NOME do produto, e a URL não fica presa ao id interno (4).
+    await page
+      .getByTestId('inventory-item-name')
+      .filter({ hasText: 'Sauce Labs Backpack' })
+      .click();
+    await expect(page).toHaveURL(/inventory-item\.html\?id=/);
 
     // goBack e goForward equivalem aos botões voltar/avançar do navegador.
     await page.goBack();

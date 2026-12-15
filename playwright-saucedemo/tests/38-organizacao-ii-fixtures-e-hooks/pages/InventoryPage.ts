@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** Opções de ordenação. Os valores são os `value` do <select> do SauceDemo. */
 export type Ordenacao = 'az' | 'za' | 'lohi' | 'hilo';
@@ -44,11 +44,15 @@ export class InventoryPage {
   }
 
   async adicionarAoCarrinho(nome: string) {
-    await this.produto(nome).getByRole('button', { name: 'Add to cart' }).click();
+    await test.step(`Adicionar "${nome}" ao carrinho`, async () => {
+      await this.produto(nome).getByRole('button', { name: 'Add to cart' }).click();
+    }, { box: true });
   }
 
   async removerDoCarrinho(nome: string) {
-    await this.produto(nome).getByRole('button', { name: 'Remove' }).click();
+    await test.step(`Remover "${nome}" do carrinho`, async () => {
+      await this.produto(nome).getByRole('button', { name: 'Remove' }).click();
+    }, { box: true });
   }
 
   async ordenarPor(opcao: Ordenacao) {

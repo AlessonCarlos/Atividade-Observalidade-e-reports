@@ -2,6 +2,8 @@
 
 Material de apoio do curso de **Teste de Software**: testes automatizados com [Playwright](https://playwright.dev) e TypeScript, usando o [SauceDemo](https://www.saucedemo.com) como sistema alvo.
 
+> Erros encontrados e correções da atividade de Observabilidade e Reports: veja o [README da raiz](../README.md#erros-encontrados-e-correções).
+
 ## Objetivo
 
 Ensinar automação de testes de forma progressiva. Cada aula tem sua própria pasta, numerada na ordem do curso, com testes comentados em português explicando o **porquê** de cada trecho. As aulas são independentes: cada pasta roda sozinha, sem depender de arquivos de outra.

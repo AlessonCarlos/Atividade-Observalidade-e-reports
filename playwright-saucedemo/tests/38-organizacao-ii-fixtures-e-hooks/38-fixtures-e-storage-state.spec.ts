@@ -37,7 +37,7 @@ testLogado.describe('Aula 38: usuário já logado com storageState', () => {
     await expect(usuarioLogado.produtos).toHaveCount(6);
   });
 
-  testLogado('compra completa partindo de um usuário logado', async ({
+  testLogado('compra completa partindo de um usuário logado', { tag: '@smoke' }, async ({
     usuarioLogado,
     cartPage,
     checkoutPage,

@@ -17,7 +17,7 @@ import { CheckoutPage } from './pages/CheckoutPage';
  */
 
 test.describe('Aula 37: login com Page Object', () => {
-  test('login válido deve abrir a listagem de produtos', async ({ page }) => {
+  test('login válido deve abrir a listagem de produtos', { tag: '@smoke' }, async ({ page }) => {
     const loginPage = new LoginPage(page);
     const inventoryPage = new InventoryPage(page);
 
@@ -46,7 +46,7 @@ test.describe('Aula 37: login com Page Object', () => {
   });
 });
 
-test.describe('Aula 37: produtos e carrinho com Page Object', () => {
+test.describe('Aula 37: produtos e carrinho com Page Object', { tag: '@regressao' }, () => {
   // Ainda repetimos o login em cada teste. Na aula 38 isso vira uma fixture.
   test.beforeEach(async ({ page }) => {
     const loginPage = new LoginPage(page);
@@ -73,7 +73,8 @@ test.describe('Aula 37: produtos e carrinho com Page Object', () => {
     await expect(inventoryPage.nomesProdutos.first()).toHaveText('Test.allTheThings() T-Shirt (Red)');
 
     const nomes = await inventoryPage.obterNomes();
-    expect(nomes).toEqual([...nomes].sort().reverse());
+    // Correção: sort() sem comparador ordena por código UTF-16, não alfabeticamente.
+    expect(nomes).toEqual([...nomes].sort((a, b) => b.localeCompare(a)));
   });
 
   test('adicionar e remover produtos atualiza o badge do carrinho', async ({ page }) => {
@@ -87,7 +88,7 @@ test.describe('Aula 37: produtos e carrinho com Page Object', () => {
     await expect(inventoryPage.badgeCarrinho).toHaveText('1');
   });
 
-  test('compra completa de dois produtos', async ({ page }) => {
+  test('compra completa de dois produtos', { tag: '@smoke' }, async ({ page }) => {
     const inventoryPage = new InventoryPage(page);
     const cartPage = new CartPage(page);
     const checkoutPage = new CheckoutPage(page);

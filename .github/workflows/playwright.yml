@@ -8,20 +8,29 @@ jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    # A suíte das aulas fica em playwright-saucedemo/. Antes, o workflow rodava
+    # na raiz e executava só os testes de exemplo (tests/ da raiz).
+    defaults:
+      run:
+        working-directory: playwright-saucedemo
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
       with:
         node-version: lts/*
+        cache: npm
+        cache-dependency-path: playwright-saucedemo/package-lock.json
     - name: Install dependencies
       run: npm ci
     - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
+      run: npx playwright install --with-deps chromium
     - name: Run Playwright tests
-      run: npx playwright test
+      # Testes didáticos (falhas propositais com test.fail) ficam fora do CI,
+      # para que uma falha real não seja mascarada como "falha esperada".
+      run: npx playwright test --grep-invert @didatico
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
         name: playwright-report
-        path: playwright-report/
+        path: playwright-saucedemo/playwright-report/
         retention-days: 30

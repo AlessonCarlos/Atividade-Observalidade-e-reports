@@ -30,7 +30,12 @@ export default defineConfig({
   // 'list' mostra o progresso no terminal e 'html' gera o relatório navegável
   // (abra com: npx playwright show-report). open: 'never' evita abrir o
   // navegador sozinho ao final de cada execução.
-  reporter: [['list'], ['html', { open: 'never' }]],
+  // 'junit' gera um XML que ferramentas de CI (GitHub, Jenkins, Jira/Zephyr) leem.
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    ['junit', { outputFile: 'test-results/junit.xml' }],
+  ],
 
   use: {
     // Com baseURL definida, podemos escrever page.goto('/') em vez da URL inteira.

@@ -86,10 +86,12 @@ test.describe('Aula 36: esperas com o usuário lento', () => {
 
     // Validamos que a imagem do primeiro produto realmente carregou:
     // naturalWidth > 0 significa que o navegador recebeu e desenhou a imagem.
-    const larguraImagem = await page
-      .getByRole('img', { name: 'Sauce Labs Backpack' })
-      .evaluate((img: HTMLImageElement) => img.naturalWidth);
-    expect(larguraImagem).toBeGreaterThan(0);
+    // Correção: evaluate + expect comum lê o valor UMA vez. expect.poll repete
+    // a leitura até a condição ser verdadeira (mesma ideia do assert web-first).
+    const imagem = page.getByRole('img', { name: 'Sauce Labs Backpack' });
+    await expect
+      .poll(() => imagem.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
   });
 
   test('waitForResponse: esperar uma requisição de rede específica', async ({ page }) => {
@@ -101,8 +103,11 @@ test.describe('Aula 36: esperas com o usuário lento', () => {
     // Se fizermos o click primeiro, a resposta pode chegar antes de começarmos
     // a esperar, e o teste ficaria travado até o timeout.
     // Por isso guardamos a Promise sem await e só aguardamos depois do click.
+    // Correção: timeout explícito. Sem ele, se a imagem mudar de nome o teste
+    // fica parado até o timeout global (30s) com uma mensagem pouco clara.
     const respostaImagem = page.waitForResponse(
       (resposta) => resposta.url().includes('sauce-backpack') && resposta.status() === 200,
+      { timeout: 10_000 },
     );
 
     await page.getByTestId('login-button').click();

@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
  * Page Object da tela de login.
@@ -34,9 +34,14 @@ export class LoginPage {
 
   /** Preenche usuário e senha e clica em Login. Não valida o resultado de propósito. */
   async login(usuario: string, senha: string) {
-    await this.campoUsuario.fill(usuario);
-    await this.campoSenha.fill(senha);
-    await this.botaoLogin.click();
+    // test.step agrupa as ações no relatório HTML e no trace ("Login como X"),
+    // em vez de mostrar fill/fill/click soltos. box: true faz o erro apontar
+    // para a linha do TESTE que chamou o método.
+    await test.step(`Login como ${usuario}`, async () => {
+      await this.campoUsuario.fill(usuario);
+      await this.campoSenha.fill(senha);
+      await this.botaoLogin.click();
+    }, { box: true });
   }
 
   /**

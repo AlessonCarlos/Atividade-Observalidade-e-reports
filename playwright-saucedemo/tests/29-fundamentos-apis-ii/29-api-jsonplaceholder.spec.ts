@@ -50,8 +50,12 @@ test.describe('Aula 29: testes de API com o fixture request', () => {
     // toHaveProperty é útil para validar o "contrato" da API (quais campos existem).
     expect(post).toHaveProperty('body');
 
-    // 4) Tempo de resposta: um teste funcional também pode checar desempenho básico.
-    expect(duracao).toBeLessThan(TEMPO_MAXIMO_MS);
+    // 4) Tempo de resposta. Antes era um expect comum: numa API pública a rede
+    //    oscila e o teste funcional falhava por lentidão (teste instável).
+    //    Agora a duração vai para o relatório como anotação (observabilidade) e
+    //    o limite é um soft assert: aparece como erro, mas não interrompe o teste.
+    test.info().annotations.push({ type: 'tempo-de-resposta-ms', description: String(duracao) });
+    expect.soft(duracao, 'tempo de resposta acima do limite').toBeLessThan(TEMPO_MAXIMO_MS);
   });
 
   test('GET de listagem deve retornar 100 posts', async ({ request }) => {

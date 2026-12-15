@@ -37,7 +37,11 @@ test.describe('Aula 33: comparando localizadores no login', () => {
     // O botão é um <input type="submit" value="Login">: o value vira o nome.
     await page.getByRole('button', { name: 'Login' }).click();
 
-    await expect(page.getByText('Products')).toBeVisible();
+    // Correção: getByText('Products') sem exact aceita qualquer trecho e pode
+    // achar mais de um elemento (strict mode violation). Além disso, os testes
+    // deste arquivo comparam LOCALIZADORES, então o resultado esperado precisa
+    // ser validado do mesmo jeito em todos eles.
+    await expect(page.getByTestId('title')).toHaveText('Products');
   });
 
   test('login usando getByPlaceholder', async ({ page }) => {
@@ -49,6 +53,7 @@ test.describe('Aula 33: comparando localizadores no login', () => {
     await page.getByRole('button', { name: 'Login' }).click();
 
     await expect(page).toHaveURL('/inventory.html');
+    await expect(page.getByTestId('title')).toHaveText('Products');
   });
 
   test('login usando getByTestId (data-test)', async ({ page }) => {
